@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx server.ts",
+    "dev": "tsx watch server.ts",
     "start": "NODE_ENV=production tsx server.ts",
     "dev:api": "tsx src/server/api.ts",
     "dev:worker": "tsx src/server/worker.ts",
