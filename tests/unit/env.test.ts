@@ -45,7 +45,14 @@ describe("parseServerEnv", () => {
   it("exige DATABASE_URL para DB_DRIVER=postgres e chaves Supabase para STORAGE_DRIVER=supabase", () => {
     const defaults = parseServerEnv({});
     expect(defaults.DB_DRIVER).toBe("pglite");
+    expect(defaults.PGLITE_DATA_DIR).toBe(".data/pglite");
     expect(defaults.STORAGE_DRIVER).toBe("local");
+    expect(parseServerEnv({ PGLITE_DATA_DIR: "" }).PGLITE_DATA_DIR).toBe(
+      ".data/pglite",
+    );
+    expect(
+      parseServerEnv({ PGLITE_DATA_DIR: ":memory:" }).PGLITE_DATA_DIR,
+    ).toBe(":memory:");
 
     expect(() => parseServerEnv({ DB_DRIVER: "postgres" })).toThrow(
       /DATABASE_URL/,

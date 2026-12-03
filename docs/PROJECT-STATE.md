@@ -1,15 +1,17 @@
 # PROJECT-STATE — Edvânia
 
 **Última atualização:** 2026-12-03  
-**Estado global:** Fase 7 (Documentos, OCR e Histórico Comercial) concluída e verificada; WhatsApp (Fase 8) ainda não iniciado.  
-**Fase atual:** Fase 7 concluída (`COMPLETED`) / Fase 8 (`NOT_STARTED`).  
-**Próxima ação permitida:** Revisão do relatório da Fase 7 (`docs/reports/PHASE-07-REPORT.md`) e, caso pretendido, pedido de diagnóstico/plano para a Fase 8 (WhatsApp / Meta Cloud API em modo sandbox). **Não há autorização para iniciar a Fase 8.**
+**Estado global:** Fase 7 concluída anteriormente; revisão e melhorias pontuais registadas na Fase 7.1. Persistência remota, worker e recuperação de produção continuam por validar. WhatsApp (Fase 8) não iniciado.
+
+**Fase atual:** Fase 7.1 (revisão local documentada) / Fase 8 (`NOT_STARTED`).
+
+**Próxima ação permitida:** Rever `docs/reports/PHASE-07.1-REPORT.md` e tratar os riscos pendentes como uma subfase 7.2. **Não há autorização para iniciar a Fase 8.**
 
 ---
 
 ## Estado real do workspace observado (2026-12-03)
 - Projeto modular estruturado em `/app/applet`:
-  - `server.ts`, `src/server/api.ts`, `src/server/worker.ts` (com limpeza periódica de contextos expirados), `src/server/app.ts`, `src/server/container.ts` (container persistente ligado a PostgreSQL/PGlite + Storage privado + `AIProviderGateway` + `ConversationEngine` + `DocumentWorkflowService` + `MockOCRProvider`).
+  - `server.ts`, `src/server/api.ts`, `src/server/worker.ts` (entrypoint ainda sem repositório de conversas ligado; ver relatório 7.1), `src/server/app.ts`, `src/server/container.ts` (container persistente ligado a PostgreSQL/PGlite + Storage privado + `AIProviderGateway` + `ConversationEngine` + `DocumentWorkflowService` + `MockOCRProvider`).
   - `src/server/config/env.ts` (validação Zod incluindo `DB_DRIVER`, `DATABASE_URL`, `PGLITE_DATA_DIR`, `STORAGE_DRIVER`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `AI_PROVIDER_MODE`, `GEMINI_API_KEY`, `GEMINI_MODEL`).
   - `supabase/migrations/` (`0001_extensions_and_types.sql` a `0009_documents_ocr_review.sql`) e `supabase/seed.sql` (dados 100% sintéticos).
   - `src/server/db/` (`client.ts` dual `PGlite`/`postgres` com `withAppUser`, `migrator.ts` idempotente + backup/restauro lógico, e `repositories/` PostgreSQL para Identity, Sessions, Memberships, Stores, Audit, Documents/Extractions, Catalog, Inventory, Customers, Orders, Conversations/Memória e Uso/Quotas de IA).
@@ -34,6 +36,7 @@
 | 5 — Clientes e encomendas | Concluída | Migração `0007`, política de reserva na aprovação (`D-013`), clientes por loja, encomendas `pending` com snapshot de preço, aprovar/rejeitar/concluir/cancelar com `FOR UPDATE`, RLS `D-022`, UI e `37/37` testes Vitest |
 | 6 — Conversação e IA | Concluída | Migração `0008`, base operacional `D-021` (`24h` contexto / `90d` retenção), `AIProviderGateway` c/ `MockAIProvider` + `GeminiProvider` opcional + fallback determinístico, quotas por loja, memória em 3 camadas (`customer_memories`), simulador/número central com confirmação humana e `43/43` testes Vitest |
 | 7 — Documentos e OCR | Concluída | Migração `0009`, alinhamento `DOCUMENT_STATUSES`, `MockOCRProvider` (`0 €`), validação aritmética, deteção de duplicados (SHA-256 + referência/total), revisão humana `D-014`, histórico comercial unificado (`RF-19`), RLS `D-022`, UI e `49/49` testes Vitest |
+| 7.1 — Revisão e reforço | Verificada localmente | Persistência PGlite, restauro defensivo e acessibilidade do acesso; 50 testes aprovados. Worker e infraestrutura remota permanecem pendentes. |
 | 8 — WhatsApp | Não iniciada | Requer validação Meta (Tech Provider/Embedded Signup/+244) |
 | 9 — Dashboard integrado | Não iniciada | UI/simulador com ChatCN UI gratuito e dados sintéticos |
 | 10 — Testes e piloto | Não iniciada | Requer todos os gates anteriores + revisão legal/APD + backups |

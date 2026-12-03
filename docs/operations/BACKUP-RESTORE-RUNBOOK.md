@@ -54,13 +54,10 @@ pg_restore \
 
 ---
 
-## 3. Procedimento Verificado em Ambiente Local / CI (`PGlite`, 0 €)
-No workspace sem binário `pg_dump`/Docker instalado, o fluxo equivalente é validado automaticamente em `tests/integration/backup-restore.test.ts`:
-1. Inicializar instância limpa A e aplicar todas as migrações SQL (`0001` a `0005`).
-2. Semear dados sintéticos multi-loja (`Loja A`, `Loja B`, utilizadores e documentos).
-3. Exportar snapshot lógico completo (dump determinístico do estado SQL + registos em `schema_migrations` e tabelas de domínio).
-4. Destruir/substituir por uma instância B vazia, aplicar o schema base e restaurar o snapshot exportado.
-5. Verificar integridade referencial, igualdade exata dos registos restaurados e manutenção integral das políticas RLS sob o papel restrito `edvania_app`.
+## 3. Ensaio Local / CI (`PGlite`, 0 €)
+O teste `tests/integration/backup-restore.test.ts` aplica as migrações atuais numa origem sintética e num destino vazio, exporta registos das tabelas de domínio e verifica uma seleção de registos e isolamento RLS após o restauro. A partir da Fase 7.1 o restauro recusa destinos não vazios, tabelas em falta ou desconhecidas e colunas inválidas; não apaga registos existentes.
+
+**Limitações importantes:** o snapshot auxiliar não inclui schema, `schema_migrations` ou ficheiros do Storage e não garante consistência perante escritas concorrentes. Referências entre linhas da mesma tabela podem falhar consoante a ordem de inserção. O teste local não demonstra que um backup completo de produção possa ser restaurado. Para produção, utilizar procedimentos próprios de PostgreSQL/Supabase e Storage, ensaiados em staging, com backup prévio, permissões e políticas verificadas.
 
 ---
 

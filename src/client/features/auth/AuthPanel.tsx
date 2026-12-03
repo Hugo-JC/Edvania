@@ -100,15 +100,13 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
           Autenticação e isolamento por loja. Use apenas dados fictícios nesta
           fase.
         </CardDescription>
-        <div
-          className="mt-2 flex flex-wrap gap-2"
-          role="tablist"
-          aria-label="Modos de autenticação"
-        >
+        <fieldset className="mt-2 flex flex-wrap gap-2">
+          <legend className="sr-only">Modos de autenticação</legend>
           <Button
             type="button"
             size="sm"
             variant={mode === "login" ? "default" : "outline"}
+            aria-pressed={mode === "login"}
             onClick={() => switchMode("login")}
           >
             Entrar
@@ -117,6 +115,7 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
             type="button"
             size="sm"
             variant={mode === "register" ? "default" : "outline"}
+            aria-pressed={mode === "register"}
             onClick={() => switchMode("register")}
           >
             Criar conta
@@ -125,11 +124,12 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
             type="button"
             size="sm"
             variant={mode === "reset" ? "default" : "outline"}
+            aria-pressed={mode === "reset"}
             onClick={() => switchMode("reset")}
           >
             Recuperar acesso
           </Button>
-        </div>
+        </fieldset>
       </CardHeader>
 
       <CardContent>
@@ -155,6 +155,7 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
               <Input
                 id="auth-display-name"
                 type="text"
+                autoComplete="name"
                 required
                 minLength={2}
                 value={displayName}
@@ -169,6 +170,7 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
             <Input
               id="auth-email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -182,6 +184,9 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
               <Input
                 id="auth-password"
                 type="password"
+                autoComplete={
+                  mode === "register" ? "new-password" : "current-password"
+                }
                 required
                 minLength={mode === "register" ? 8 : 1}
                 value={password}
@@ -210,6 +215,7 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
                 <Input
                   id="auth-new-password"
                   type="password"
+                  autoComplete="new-password"
                   required
                   minLength={8}
                   value={newPassword}

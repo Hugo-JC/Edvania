@@ -41,7 +41,7 @@ export const serverEnvSchema = z
     DATABASE_URL: z.preprocess(emptyToUndefined, z.string().min(1).optional()),
     PGLITE_DATA_DIR: z.preprocess(
       emptyToUndefined,
-      z.string().min(1).optional(),
+      z.string().min(1).default(".data/pglite"),
     ),
     STORAGE_DRIVER: z.enum(["local", "supabase"]).default("local"),
     STORAGE_LOCAL_DIR: z.preprocess(

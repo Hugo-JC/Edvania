@@ -290,6 +290,42 @@ describe("Migrações PostgreSQL, RLS rigorosa e isolamento multi-tenant", () =>
     });
   });
 
+  it("mantém dados PGlite após fechar e reabrir a base local", async () => {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "edvania-reopen-"));
+    const dataDir = path.join(tempDir, "db");
+    let reopened: DatabaseHandle | undefined;
+
+    try {
+      const initial = await createPGliteDatabase(dataDir);
+      try {
+        await runMigrations(initial);
+        await initial.query(
+          `INSERT INTO public.users (id, email, display_name, password_hash)
+           VALUES ($1, $2, $3, $4)`,
+          [
+            crypto.randomUUID(),
+            "persistencia@edvania.test",
+            "Persistência",
+            "scrypt:00000000000000000000000000000000:00000000000000000000000000000000",
+          ],
+        );
+      } finally {
+        await initial.close();
+      }
+
+      reopened = await createPGliteDatabase(dataDir);
+      await runMigrations(reopened);
+      const result = await reopened.query<{ email: string }>(
+        "SELECT email FROM public.users WHERE email = $1",
+        ["persistencia@edvania.test"],
+      );
+      expect(result.rows).toEqual([{ email: "persistencia@edvania.test" }]);
+    } finally {
+      await reopened?.close();
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
+  }, 20_000);
+
   it("persiste autenticação, lojas e isolamento via API HTTP ligada ao PGlite", async () => {
     const tmpStorage = fs.mkdtempSync(
       path.join(os.tmpdir(), "edvania-http-pg-"),

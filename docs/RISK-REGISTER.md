@@ -25,3 +25,6 @@
 | R-19 | Dados reais enviados no Gemini Free Tier (treino/melhoria Google) | Crítico | Proibir dados reais no Free Tier; exigir Paid Tier/DPA antes de piloto (`INTEGRATION-VALIDATION.md`) |
 | R-20 | Latência elevada Angola → região Europa no Supabase | Médio | Sem região africana gerida na Supabase; medir latência e otimizar payloads/cache antes do piloto |
 | R-21 | Incompatibilidade de pacotes com `typescript 7.0.2` ou licença `chatcn.dev` | Baixo (Mitigado na Fase 1) | Adotado `@biomejs/biome` + `vitest` + `zod` (compatibilidade verificada com TS 7.0.2); `leonickson1/chatcn` (MIT) reservado para UI de chat |
+| R-22 | Worker standalone não recebe repositório de conversas | Alto | Ligar e testar ciclo de vida, permissões e expiração em staging; a rotina individual não substitui processamento periódico comprovado. |
+| R-23 | Snapshot auxiliar incompleto ou inconsistente perante escrita concorrente | Crítico | Não usar como backup de produção; testar backup PostgreSQL e Storage e restauro real em staging; o restauro local agora recusa destinos não vazios. |
+| R-24 | Armazenamento local efémero e rate limiting por processo | Alto | Validar DB gerida, armazenamento durável e limitação distribuída antes de produção; `.data/pglite` não assegura persistência num deployment efémero. |
