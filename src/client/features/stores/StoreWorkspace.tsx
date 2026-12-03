@@ -309,23 +309,38 @@ export function StoreWorkspace({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-        <div>
-          <p className="text-sm font-medium">{session.user.displayName}</p>
-          <p className="text-xs text-muted-foreground">{session.user.email}</p>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+              O seu espaço
+            </p>
+            <p className="mt-1 text-lg font-semibold">
+              Olá, {session.user.displayName}
+            </p>
+            <p className="text-sm text-muted-foreground">
+              {activeStore
+                ? `Loja ativa: ${activeStore.name}`
+                : "Escolha ou crie uma loja para começar."}
+            </p>
+          </div>
+          <p className="hidden text-sm text-muted-foreground sm:block">
+            {session.user.email}
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {activeStore && (
             <nav
               aria-label="Secções da loja ativa"
-              className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-background p-1"
+              className="flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border border-border bg-background p-1"
             >
               <Button
                 type="button"
                 size="sm"
                 variant={activeTab === "store" ? "default" : "ghost"}
+                aria-pressed={activeTab === "store"}
                 onClick={() => setActiveTab("store")}
                 className="whitespace-nowrap shrink-0"
               >
@@ -337,6 +352,7 @@ export function StoreWorkspace({
                   type="button"
                   size="sm"
                   variant={activeTab === "catalog" ? "default" : "ghost"}
+                  aria-pressed={activeTab === "catalog"}
                   onClick={() => setActiveTab("catalog")}
                   className="whitespace-nowrap shrink-0"
                 >
@@ -349,6 +365,7 @@ export function StoreWorkspace({
                   type="button"
                   size="sm"
                   variant={activeTab === "inventory" ? "default" : "ghost"}
+                  aria-pressed={activeTab === "inventory"}
                   onClick={() => setActiveTab("inventory")}
                   className="whitespace-nowrap shrink-0"
                 >
@@ -361,6 +378,7 @@ export function StoreWorkspace({
                   type="button"
                   size="sm"
                   variant={activeTab === "customers" ? "default" : "ghost"}
+                  aria-pressed={activeTab === "customers"}
                   onClick={() => setActiveTab("customers")}
                   className="whitespace-nowrap shrink-0"
                 >
@@ -373,6 +391,7 @@ export function StoreWorkspace({
                   type="button"
                   size="sm"
                   variant={activeTab === "orders" ? "default" : "ghost"}
+                  aria-pressed={activeTab === "orders"}
                   onClick={() => setActiveTab("orders")}
                   className="whitespace-nowrap shrink-0"
                 >
@@ -385,6 +404,7 @@ export function StoreWorkspace({
                   type="button"
                   size="sm"
                   variant={activeTab === "conversations" ? "default" : "ghost"}
+                  aria-pressed={activeTab === "conversations"}
                   onClick={() => setActiveTab("conversations")}
                   className="whitespace-nowrap shrink-0"
                 >
@@ -399,6 +419,7 @@ export function StoreWorkspace({
                   type="button"
                   size="sm"
                   variant={activeTab === "documents" ? "default" : "ghost"}
+                  aria-pressed={activeTab === "documents"}
                   onClick={() => setActiveTab("documents")}
                   className="whitespace-nowrap shrink-0"
                 >
