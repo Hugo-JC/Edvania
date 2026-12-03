@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1 — 2026-12-03 (Fase 7.1 — Revisão e reforço)
+- PGlite usa `.data/pglite` por omissão, com `:memory:` explícito para testes; teste de fecho e reabertura verifica persistência local.
+- Restauro de snapshot exige destino vazio, verifica versão, tabelas e colunas e rejeita dados inválidos sem apagar dados existentes; ligação é fechada se as migrações falharem.
+- Ajustada a acessibilidade e o preenchimento automático do formulário de acesso usando os componentes shadcn/ui já existentes.
+- Verificações locais: 50 testes, typecheck, lint, formatação, build e lockfile congelado aprovados. Limitações de backup, worker e produção registadas em `docs/reports/PHASE-07.1-REPORT.md`.
+
 ## 1.7.0 — 2026-12-03 (Fase 7 Concluída)
 - Implementados o pipeline documental privado, OCR estruturado gratuito, revisão humana (`D-014`) e histórico comercial unificado (`RF-19`) mantendo `0 €` de custo e zero novas dependências externas:
   - Migração aditiva `supabase/migrations/0009_documents_ocr_review.sql`: extensão de `documents` (`related_order_id`, `reviewed_by_user_id`, `reviewed_at`, `review_note`, `duplicate_of_document_id` + índices) e `document_extractions` (`arithmetic_valid`, `arithmetic_warnings`, `duplicate_signals`, `review_decision`, `review_note`), além da atualização segura da view `v_store_financial_documents` com `WITH (security_invoker = true)`.

@@ -317,7 +317,12 @@ export async function createPersistentAppContainer(
       ? createPostgresDatabase(env.DATABASE_URL)
       : await createPGliteDatabase(env.PGLITE_DATA_DIR);
 
-  await runMigrations(db);
+  try {
+    await runMigrations(db);
+  } catch (error) {
+    await db.close();
+    throw error;
+  }
 
   return wireServices({
     auditRepo: new PgAuditRepository(db),

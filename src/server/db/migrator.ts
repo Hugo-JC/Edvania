@@ -139,18 +139,62 @@ export async function restoreDatabaseSnapshot(
   targetDb: DatabaseHandle,
   snapshot: DatabaseSnapshot,
 ): Promise<void> {
+  if (
+    snapshot?.version !== 1 ||
+    !snapshot.tables ||
+    typeof snapshot.tables !== "object" ||
+    Array.isArray(snapshot.tables)
+  ) {
+    throw new Error("Snapshot inválido ou versão não suportada.");
+  }
+
+  const expectedTables = new Set<string>(SNAPSHOT_TABLES_IN_ORDER);
+  if (
+    Object.keys(snapshot.tables).some((table) => !expectedTables.has(table)) ||
+    SNAPSHOT_TABLES_IN_ORDER.some(
+      (table) =>
+        !Object.hasOwn(snapshot.tables, table) ||
+        !Array.isArray(snapshot.tables[table]),
+    )
+  ) {
+    throw new Error("Snapshot incompleto ou com tabelas desconhecidas.");
+  }
+
   await targetDb.transaction(async (tx) => {
-    const reverseTables = [...SNAPSHOT_TABLES_IN_ORDER].reverse();
-    for (const table of reverseTables) {
-      await tx.exec(`DELETE FROM public.${table}`);
+    for (const table of SNAPSHOT_TABLES_IN_ORDER) {
+      const existing = await tx.query(`SELECT 1 FROM public.${table} LIMIT 1`);
+      if (existing.rows.length > 0) {
+        throw new Error(`Restauro recusado: a tabela ${table} não está vazia.`);
+      }
+    }
+
+    const columnResult = await tx.query<{
+      table_name: string;
+      column_name: string;
+    }>(
+      `SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public'`,
+    );
+    const columnsByTable = new Map<string, Set<string>>();
+    for (const column of columnResult.rows) {
+      const allowed =
+        columnsByTable.get(column.table_name) ?? new Set<string>();
+      allowed.add(column.column_name);
+      columnsByTable.set(column.table_name, allowed);
     }
 
     for (const table of SNAPSHOT_TABLES_IN_ORDER) {
-      const rows = snapshot.tables[table] ?? [];
+      const rows = snapshot.tables[table];
+      const allowedColumns = columnsByTable.get(table);
       for (const row of rows) {
+        if (!row || typeof row !== "object" || Array.isArray(row)) {
+          throw new Error(`Linha inválida no snapshot da tabela ${table}.`);
+        }
         const columns = Object.keys(row);
-        if (columns.length === 0) {
-          continue;
+        if (
+          columns.length === 0 ||
+          columns.some((column) => !allowedColumns?.has(column))
+        ) {
+          throw new Error(`Colunas inválidas no snapshot da tabela ${table}.`);
         }
         const placeholders = columns.map((_, idx) => `$${idx + 1}`).join(", ");
         const colList = columns.map((col) => `"${col}"`).join(", ");

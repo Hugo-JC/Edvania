@@ -71,7 +71,28 @@ describe("Backup e restauro em ambiente não produtivo", () => {
 
       // Restaurar noutra instância limpa com schema migrado
       await runMigrations(targetDb);
+
+      const incompleteSnapshot = structuredClone(parsedSnapshot);
+      delete incompleteSnapshot.tables.orders;
+      await expect(
+        restoreDatabaseSnapshot(targetDb, incompleteSnapshot),
+      ).rejects.toThrow(/incompleto/);
+
+      const invalidColumnSnapshot = structuredClone(parsedSnapshot);
+      invalidColumnSnapshot.tables.users[0][
+        'id"; DROP TABLE public.users; --'
+      ] = "invalid";
+      await expect(
+        restoreDatabaseSnapshot(targetDb, invalidColumnSnapshot),
+      ).rejects.toThrow(/Colunas inválidas/);
+      expect(
+        (await targetDb.query("SELECT id FROM public.users")).rows,
+      ).toEqual([]);
+
       await restoreDatabaseSnapshot(targetDb, parsedSnapshot);
+      await expect(
+        restoreDatabaseSnapshot(targetDb, parsedSnapshot),
+      ).rejects.toThrow(/não está vazia/);
 
       const restoredStores = await targetDb.query<{ id: string; name: string }>(
         `SELECT id, name FROM public.stores ORDER BY name ASC`,

@@ -19,7 +19,7 @@
 
 | Comando | Descrição |
 |---|---|
-| `npm run dev` | Arranca o servidor unificado Express + Vite (`server.ts`) na porta `3000` (compatível com AI Studio) |
+| `npm run dev` | Arranca o servidor unificado Express + Vite (`server.ts`) com reinício automático do backend na porta `3000` |
 | `npm run dev:api` | Arranca apenas o processo da API HTTP (`src/server/api.ts`) |
 | `npm run dev:worker` | Arranca apenas o processo do worker (`src/server/worker.ts`) |
 | `npm run build` | Compila o frontend Vite para `dist/` |
@@ -44,7 +44,14 @@
 - `tests/` — Testes unitários e de integração HTTP.
 - `docs/` — Especificação, arquitetura, segurança, governança e relatórios por fase.
 
-## 5. Convenções de Segurança e Portabilidade
+## 5. Persistência local e limitações
+
+- O driver PGlite usa `.data/pglite` quando `PGLITE_DATA_DIR` não está definido; usar `:memory:` apenas para testes descartáveis.
+- Disco local pode ser efémero e não equivale a uma base gerida ou backup. Para produção, validar PostgreSQL/Supabase, RLS, Storage privado e recuperação em staging antes de usar dados reais.
+- Não iniciar API e worker separadamente sobre o mesmo diretório PGlite sem testar suporte de acesso concorrente; o worker standalone ainda não está ligado ao repositório de conversas.
+- O snapshot auxiliar só restaura para uma base de domínio vazia e tem as limitações descritas no runbook e no relatório 7.1.
+
+## 6. Convenções de Segurança e Portabilidade
 - Nunca expor segredos em variáveis `VITE_*` ou código cliente.
 - Nunca commitar ficheiros `.env` ou credenciais reais.
 - Todos os timestamps internos devem usar UTC; apresentação configurada por loja (`Africa/Luanda` por omissão).
