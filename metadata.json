@@ -1,0 +1,6 @@
+{
+  "name": "Edvânia",
+  "description": "Plataforma SaaS multi-loja de gestão comercial, inventário, encomendas, documentos e atendimento WhatsApp assistido por IA para pequenos comerciantes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
