@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
@@ -7,4 +8,9 @@ if (!rootElement) {
   throw new Error("Elemento #root não encontrado no DOM.");
 }
 
-createRoot(rootElement).render(<App />);
+createRoot(rootElement).render(
+  <>
+    <App />
+    <Analytics />
+  </>,
+);
