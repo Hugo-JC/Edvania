@@ -1,5 +1,6 @@
 import "dotenv/config";
 import fs from "node:fs";
+import { createServer as createHttpServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
@@ -14,6 +15,7 @@ export async function startUnifiedServer() {
   const env = getServerEnv();
   const container = await createPersistentAppContainer(env);
   const app = createApiApp(env, undefined, container);
+  const httpServer = createHttpServer(app);
 
   if (env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");
@@ -21,6 +23,7 @@ export async function startUnifiedServer() {
       server: {
         middlewareMode: true,
         hmr: process.env.DISABLE_HMR !== "true",
+        ws: { server: httpServer },
       },
       appType: "spa",
     });
@@ -38,7 +41,7 @@ export async function startUnifiedServer() {
     });
   }
 
-  return app.listen(env.PORT, "0.0.0.0", () => {
+  return httpServer.listen(env.PORT, "0.0.0.0", () => {
     console.info(
       JSON.stringify({
         level: "info",
